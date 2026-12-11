@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Will You Go on a Date With Me?</title>
+<meta name="claude:search" content="A playful date proposal page asking “Will you go on a date with me?” with Yes and No buttons. Each press of No shrinks it until it vanishes, leaving only Yes. Saying yes opens a cute step-by-step date planner, one page each for day, time, activity and food, then shows a pink summary card. Floating hearts, a pulsing Yes button, a wiggling No button and heart bursts animate the page. Similar to a Valentine’s ask-out prank page.">
+<style>
+:root{--bg:#fff0f5;--card:#ffffff;--text:#4a1d2e;--muted:#8a5a6b;--accent:#e8457a;--accent2:#ffd1e0;--border:#f5b8cc;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1218;--card:#2c1a22;--text:#ffe4ee;--muted:#d49aae;--accent:#ff6b9a;--accent2:#4a2232;--border:#5c2c40;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f1218;--card:#2c1a22;--text:#ffe4ee;--muted:#d49aae;--accent:#ff6b9a;--accent2:#4a2232;--border:#5c2c40;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;padding:1rem}
+.card{background:var(--card);border:2px solid var(--border);border-radius:1.5rem;padding:2rem 1.5rem;width:100%;max-width:440px;text-align:center;box-shadow:0 8px 30px rgba(232,69,122,.15)}
+h1{font-size:1.6rem;margin:.5rem 0 1.5rem}
+.emoji{font-size:3.5rem;display:inline-block;animation:bounce 1.6s ease-in-out infinite}
+.btns{display:flex;gap:1rem;justify-content:center;align-items:center;min-height:90px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;border:none;border-radius:999px;padding:.8rem 1.8rem;cursor:pointer;transition:transform .25s}
+#yes{background:var(--accent);color:#fff;--ys:1;transform:scale(var(--ys));animation:pulse 1.4s ease-in-out infinite}
+#no{background:var(--accent2);color:var(--text);--s:1;transform:scale(var(--s))}
+#no.wiggle{animation:wiggle .4s}
+.hidden{display:none}
+label{display:block;text-align:left;font-weight:600;margin:1rem 0 .4rem}
+input,select{width:100%;font:inherit;padding:.7rem;border-radius:.8rem;border:2px solid var(--border);background:var(--bg);color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.back{margin-top:.6rem;background:none;color:var(--muted);font-weight:500}
+.chip{background:var(--accent2);color:var(--text);padding:.5rem .9rem;font-weight:500;border:2px solid transparent}
+.chip.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.go{margin-top:1.5rem;width:100%;background:var(--accent);color:#fff}
+.summary p{margin:.6rem 0;font-size:1.1rem}
+.muted{color:var(--muted)}
+.card{position:relative;z-index:1}
+section:not(.hidden){animation:fadeUp .6s ease}
+.chip{transition:transform .2s}.chip:hover,.chip.on{transform:scale(1.08)}
+#tease:not(:empty){animation:fadeUp .4s ease}
+#hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.fh{position:absolute;bottom:-40px;opacity:.55;animation:floatUp linear infinite}
+.bh{position:fixed;left:50%;top:50%;pointer-events:none;z-index:5;animation:burst 1.3s ease-out forwards}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse{0%,100%{transform:scale(var(--ys))}50%{transform:scale(calc(var(--ys)*1.08))}}
+@keyframes wiggle{0%,100%{transform:scale(var(--s)) rotate(0)}25%{transform:scale(var(--s)) rotate(-15deg)}75%{transform:scale(var(--s)) rotate(15deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes floatUp{to{transform:translateY(-115vh) rotate(360deg)}}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(1.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="hearts"></div>
+<div class="card">
+
+  <section id="ask">
+    <div class="emoji">🥺💌</div>
+    <h1>Will you go on a date with me?</h1>
+    <div class="btns">
+      <button id="yes">Yes 💖</button>
+      <button id="no">No</button>
+    </div>
+    <p id="tease" class="muted"></p>
+  </section>
+
+  <section id="p1" class="hidden">
+    <div class="emoji">📅</div>
+    <h1>Yay! Which day works for you?</h1>
+    <input type="date" id="day">
+    <button class="go" data-next="p2">Next 👉</button>
+    <p class="muted err"></p>
+  </section>
+
+  <section id="p2" class="hidden">
+    <div class="emoji">⏰</div>
+    <h1>What time should I pick you up?</h1>
+    <input type="time" id="time" value="19:00">
+    <button class="go" data-next="p3">Next 👉</button>
+    <button class="back" data-back="p1">← Back</button>
+    <p class="muted err"></p>
+  </section>
+
+  <section id="p3" class="hidden">
+    <div class="emoji">🎈</div>
+    <h1>What should we do?</h1>
+    <div class="chips" data-group="act">
+      <button class="chip">🎬 Movie</button><button class="chip">🌳 Picnic</button>
+      <button class="chip">🎳 Bowling</button><button class="chip">🌅 Sunset walk</button>
+      <button class="chip">🎨 Art class</button><button class="chip">🎤 Karaoke</button>
+    </div>
+    <button class="go" data-next="p4">Next 👉</button>
+    <button class="back" data-back="p2">← Back</button>
+    <p class="muted err"></p>
+  </section>
+
+  <section id="p4" class="hidden">
+    <div class="emoji">🍽️</div>
+    <h1>What should we eat?</h1>
+    <div class="chips" data-group="food">
+      <button class="chip">🍕 Pizza</button><button class="chip">🍣 Sushi</button>
+      <button class="chip">🍝 Pasta</button><button class="chip">🍔 Burgers</button>
+      <button class="chip">🧋 Boba</button><button class="chip">🍰 Dessert</button>
+    </div>
+    <button class="go" id="done">Confirm our date 💕</button>
+    <button class="back" data-back="p3">← Back</button>
+    <p id="err" class="muted"></p>
+  </section>
+
+  <section id="result" class="hidden summary">
+    <div class="emoji">💑✨</div>
+    <h1>It’s a date!</h1>
+    <p id="sDay"></p><p id="sAct"></p><p id="sFood"></p>
+    <p class="muted">Can’t wait to see you 💗</p>
+  </section>
+
+</div>
+<script>
+const no=document.getElementById('no'),yes=document.getElementById('yes'),tease=document.getElementById('tease');
+const lines=["Are you sure? 🥺","Think again… 😢","Pretty please? 🙏","You’re breaking my heart 💔","Last chance! 😭"];
+let scale=1,yesScale=1,count=0;
+no.addEventListener('click',()=>{
+  scale=Math.max(0,scale-0.2);           
+  yesScale+=0.15;                        
+  no.style.setProperty('--s',scale);
+  yes.style.setProperty('--ys',yesScale);
+  no.classList.remove('wiggle');void no.offsetWidth;no.classList.add('wiggle');
+  tease.textContent=lines[Math.min(count,lines.length-1)];count++;
+  if(scale<=0.01){no.style.display='none';tease.textContent="Looks like Yes is the only option now 😏💖";}
+});
+yes.addEventListener('click',()=>{show('p1')});
+document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{
+  const s=b.closest('section'),inp=s.querySelector('input'),ch=s.querySelector('.chips');
+  const ok=inp?inp.value:ch.querySelector('.on');
+  if(!ok){s.querySelector('.err').textContent='Please pick one first 🥹';return;}
+  s.querySelector('.err').textContent='';show(b.dataset.next);
+}));
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.back)));
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');if(id==='p1'||id==='result')burst();}
+function burst(){const e=['💖','💕','💗','✨','🌸'];for(let i=0;i<28;i++){const h=document.createElement('span');h.className='bh';h.textContent=e[i%e.length];const a=Math.random()*Math.PI*2,r=120+Math.random()*180;h.style.setProperty('--dx',Math.cos(a)*r+'px');h.style.setProperty('--dy',Math.sin(a)*r+'px');h.style.fontSize=(16+Math.random()*18)+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),1400);}}
+document.querySelectorAll('.chips').forEach(g=>g.addEventListener('click',e=>{
+  if(!e.target.classList.contains('chip'))return;
+  g.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));e.target.classList.add('on');
+}));
+const today=new Date().toISOString().split('T')[0];document.getElementById('day').min=today;
+document.getElementById('done').addEventListener('click',()=>{
+  const d=document.getElementById('day').value,t=document.getElementById('time').value;
+  const a=document.querySelector('[data-group="act"] .on'),f=document.querySelector('[data-group="food"] .on');
+  if(!d||!t||!a||!f){document.getElementById('err').textContent="Please pick everything first 🥹";return;}
+  const date=new Date(d+'T'+t);
+  document.getElementById('sDay').textContent='📅 '+date.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+' at '+date.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  document.getElementById('sAct').textContent=a.textContent;
+  document.getElementById('sFood').textContent=f.textContent;
+  show('result');
+});
+const hb=document.getElementById('hearts');for(let i=0;i<18;i++){const h=document.createElement('span');h.className='fh';h.textContent=['💗','💕','💖','🌸'][i%4];h.style.left=Math.random()*100+'%';h.style.fontSize=(14+Math.random()*22)+'px';h.style.animationDuration=(7+Math.random()*8)+'s';h.style.animationDelay=(-Math.random()*12)+'s';hb.appendChild(h);}
+</script>
+</body>
+</html>
